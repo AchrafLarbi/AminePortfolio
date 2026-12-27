@@ -1,91 +1,99 @@
-import { Instagram, Linkedin } from "lucide-react";
-import logo from "../../assets/icons/footer_icon.webp";
+import { Link } from "react-router-dom";
+import logo from "../../assets/logo/logo.webp";
+import { contactLink, email, menu, phone, social } from "../../data/site";
+import { Arrow } from "../ui/Arrow";
+
+const LABEL = "font-label text-[11px] uppercase tracking-[0.17em] text-white/60";
+const LINK = "footer-link font-label text-[13px] uppercase tracking-[0.13em]";
+// 2027 for now, then the year follows the calendar.
+const YEAR = Math.max(2027, new Date().getFullYear());
 
 export default function Footer() {
   return (
     <footer
       id="footer"
-      className="w-full bg-[#8CCAD3] px-4 py-10 text-white sm:px-6 md:px-8"
+      tabIndex={-1}
+      className="bg-night px-[7vw] text-white [&_:focus-visible]:outline-white tab:px-[5.7vw]"
     >
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 gap-8 md:grid-cols-3 md:gap-10">
-          <div className="flex flex-col items-center md:items-start">
-            <div className="mb-6">
-              <img
-                src={logo || "/placeholder.svg"}
-                alt="Logo"
-                className="h-20 w-40 object-contain"
-              />
-            </div>
+      <div className="pb-[clamp(38px,4.6vw,84px)] pt-[clamp(52px,6.4vw,120px)]">
+        <p className="font-display text-[clamp(22px,2.2vw,40px)] italic leading-[1.1]">
+          Parlons de votre mariage
+        </p>
+        <a
+          href={phone.href}
+          aria-label={`Appeler le ${phone.label}`}
+          className="footer-phone mt-[clamp(14px,1.6vw,30px)]"
+        >
+          {phone.label}
+          <span className="footer-phone-arrow">
+            <Arrow />
+          </span>
+        </a>
+      </div>
 
-            <div className="space-y-2 text-center text-sm md:text-left">
-              <p>
-                E-mail :{" "}
-                <a
-                  href="mailto:captured.by.amine@gmail.com"
-                  className="hover:underline"
-                >
-                  captured.by.amine@gmail.com
-                </a>
-              </p>
-              <p>
-                Téléphone :{" "}
-                <a href="tel:+33759443811" className="hover:underline">
-                  +33 (0) 7 59 44 38 11
-                </a>
-              </p>
-            </div>
-
-            <div className="flex items-center justify-center space-x-4 pt-6 md:justify-start md:pt-10">
-              <a
-                href="https://www.instagram.com/captured.by.amine?igsh=cmU5ZWF3NDFyNTk3"
-                aria-label="Instagram"
-                className="transition-opacity hover:opacity-80"
-              >
-                <Instagram className="h-10 w-10" />
-              </a>
-              <a
-                href="https://www.linkedin.com/company/captured-by-amine/"
-                aria-label="LinkedIn"
-                className="transition-opacity hover:opacity-80"
-              >
-                <Linkedin className="h-10 w-10" />
-              </a>
-            </div>
-          </div>
-
-          <div className="mt-6 text-center md:mt-0 md:text-left">
-            <h3 className="mb-4 font-bold text-black">Mes services</h3>
-            <ul className="space-y-2 text-sm leading-relaxed">
-              <li>Mariages</li>
-              <li>Événements & soirées</li>
-              <li>Portraits & séances photo</li>
-              <li>Reportage photo</li>
-            </ul>
-          </div>
-
-          <div className="mt-6 text-center md:mt-0 md:text-left">
-            <h3 className="mb-4 font-bold text-black">Galerie</h3>
-            <ul className="space-y-2 text-sm">
-              <li>
-                <p className="cursor-pointer hover:underline">Mariages</p>
-              </li>
-              <li>
-                <p className="cursor-pointer hover:underline">Événements</p>
-              </li>
-              <li>
-                <p className="cursor-pointer hover:underline">Portraits</p>
-              </li>
-              <li>
-                <p className="cursor-pointer hover:underline">Reportages</p>
-              </li>
-            </ul>
-          </div>
+      <div className="grid gap-x-[4vw] gap-y-10 border-t border-white/20 py-[clamp(34px,3.6vw,64px)] tab:grid-cols-[1.3fr_1fr_1fr]">
+        <div>
+          <h2 className={LABEL}>M’écrire</h2>
+          <a
+            href={`mailto:${email}`}
+            className="footer-link mt-4 text-[clamp(17px,1.5vw,27px)] tracking-[-0.01em]"
+          >
+            {email}
+          </a>
         </div>
 
-        <div className="mt-10 border-t-2 border-white pt-6 text-center text-sm">
-          <p>© 2026 Captured by Amine - Tous droits réservés</p>
+        <nav aria-labelledby="footer-site">
+          <h2 id="footer-site" className={LABEL}>
+            Parcourir
+          </h2>
+          <ul className="mt-3 grid grid-cols-2 gap-x-5">
+            {[...menu, contactLink].map(({ label, to }) => (
+              <li key={to} className="py-[7px]">
+                <Link to={to} className={LINK}>
+                  {label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+
+        <div className="tab:justify-self-end">
+          <h2 className={LABEL}>Me suivre</h2>
+          <ul className="mt-3">
+            {social.map(({ label, href }) => (
+              <li key={href} className="py-[7px]">
+                <a href={href} target="_blank" rel="noopener noreferrer" className={LINK}>
+                  {label}
+                  <Arrow />
+                </a>
+              </li>
+            ))}
+          </ul>
         </div>
+      </div>
+
+      <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-5 border-t border-white/20 py-6 font-label text-[11px] uppercase leading-[1.5] tracking-[0.15em] text-white/70">
+        <img
+          src={logo}
+          alt="Captured by Amine"
+          width="333"
+          height="122"
+          loading="lazy"
+          className="h-auto w-[112px] brightness-150 grayscale invert"
+        />
+        <button
+          type="button"
+          onClick={() => {
+            const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+            window.scrollTo({ top: 0, behavior: reduced ? "auto" : "smooth" });
+          }}
+          className="footer-link uppercase tracking-[inherit] tab:order-last"
+        >
+          Haut de page <span aria-hidden="true">↑</span>
+        </button>
+        <p className="max-tab:w-full">
+          © {YEAR} Captured by Amine · Photographe de mariage, Paris
+        </p>
       </div>
     </footer>
   );

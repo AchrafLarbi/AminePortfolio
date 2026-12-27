@@ -1,134 +1,81 @@
-import { useState, useEffect, useMemo } from "react";
-import { useNavigate, useLocation } from "react-router-dom";
+/* eslint-disable react/prop-types */
+import { Link, useLocation } from "react-router-dom";
+import { contactLink, menu, social } from "../../data/site";
+import { useModal } from "../../hooks/useModal";
+import { Arrow } from "../ui/Arrow";
+import Photo from "../ui/Photo";
 
-// eslint-disable-next-line react/prop-types
-const MenuBar = ({ isMobile = false, closeMenu }) => {
-  const [activeIndex, setActiveIndex] = useState(0);
-  const navigate = useNavigate();
-  const location = useLocation();
-
-  const scrollToSection = (id, index, path) => {
-    if (location.pathname === "/boutique" && !path) {
-      navigate("/", { replace: true });
-      setTimeout(() => {
-        const section = document.getElementById(id);
-        if (section) {
-          section.scrollIntoView({ behavior: "smooth" });
-        }
-      }, 50);
-    } else if (path) {
-      navigate(path);
-      if (path === "/" && id) {
-        setTimeout(() => {
-          const section = document.getElementById(id);
-          if (section) {
-            section.scrollIntoView({ behavior: "smooth" });
-          }
-        }, 50);
-      }
-    } else {
-      const section = document.getElementById(id);
-      if (section) {
-        section.scrollIntoView({ behavior: "smooth" });
-      }
-    }
-
-    setActiveIndex(index);
-
-    if (isMobile && closeMenu) {
-      closeMenu();
-    }
-  };
-
-  const menuItems = useMemo(
-    () => [
-      { label: "Accueil", sectionId: "acceuil", path: "/" },
-      { label: "Services", sectionId: "services" },
-      { label: "Offres", sectionId: "offres-mariage" },
-      { label: "Galerie", sectionId: "galerie" },
-      { label: "Contactez-nous", sectionId: "contact" },
-      { label: "Réseaux sociaux", sectionId: "footer" },
-    ],
-    [],
-  );
-
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            const sectionId = entry.target.id;
-            const activeItemIndex = menuItems.findIndex(
-              (item) => item.sectionId === sectionId,
-            );
-            if (activeItemIndex !== -1) {
-              setActiveIndex(activeItemIndex);
-            }
-          }
-        });
-      },
-      {
-        rootMargin: "-50% 0px",
-      },
-    );
-
-    menuItems.forEach((item) => {
-      const section = document.getElementById(item.sectionId);
-      if (section) {
-        observer.observe(section);
-      }
-    });
-
-    return () => {
-      observer.disconnect();
-    };
-  }, [menuItems]);
+// Dark panel opened by the two-line icon of the header.
+export default function MenuBar({ open, onClose }) {
+  const dialog = useModal(open);
+  const { pathname } = useLocation();
+  const instagram = social[0];
 
   return (
-    <div>
-      <nav
-        className={`${
-          isMobile
-            ? "flex flex-col items-center space-y-6 px-6 py-8 text-black"
-            : "flex items-center space-x-16 text-md text-black"
-        }`}
-        style={
-          isMobile
-            ? {
-                border: "2px solid rgba(255, 255, 255, 0.2)",
-                borderRadius: "20px",
-                backdropFilter: "blur(80px)",
-                backgroundColor: "rgba(200, 200, 200, 0.3)",
-                padding: "20px 30px",
-                width: "90%",
-                margin: "0 auto",
-              }
-            : {}
-        }
-      >
-        {menuItems.map((item, index) => (
-          <button
-            key={index}
-            onClick={() => scrollToSection(item.sectionId, index, item.path)}
-            className={`relative p-2 text-center transition-colors ${
-              isMobile ? "w-full" : ""
-            } ${
-              activeIndex === index ? "text-[#1687A7]" : "text-black"
-            } hover:text-[#1687A7]`}
-          >
-            <span className="relative">
-              {item.label}
-              <span
-                className={`absolute bottom-[-2px] left-0 h-[2px] w-full bg-[#1687A7] text-[#1687A7] transition-transform ${
-                  activeIndex === index ? "scale-x-100" : "scale-x-0"
-                } origin-left hover:scale-x-100`}
-              ></span>
-            </span>
-          </button>
-        ))}
-      </nav>
-    </div>
-  );
-};
+    <dialog
+      ref={dialog}
+      aria-label="Menu"
+      className="menu-panel"
+      onClose={(event) => !event.currentTarget.open && onClose()}
+      onClick={(event) => event.target === event.currentTarget && onClose()}
+    >
+      <div className="relative flex min-h-full flex-col justify-center gap-[clamp(18px,4svh,36px)] px-[11%] pb-[29px] pt-[67px]">
+        <button
+          type="button"
+          onClick={onClose}
+          className="absolute right-[7%] top-[10px] flex h-11 items-center gap-3 px-2 font-garamond text-[19px] italic text-[#e6e5e2] hover:opacity-70"
+        >
+          Fermer
+          <svg width="20" height="20" viewBox="0 0 20 20" stroke="currentColor" aria-hidden="true">
+            <path d="m1 1 18 18M1 19 19 1" />
+          </svg>
+        </button>
 
-export default MenuBar;
+        <Photo
+          id="09347"
+          alt=""
+          sizes="200px"
+          focus="50% 62%"
+          className="ml-[4%] aspect-[4/5] h-[27.5svh] max-h-[290px] min-h-[120px] w-auto self-start object-cover"
+        />
+
+        <nav aria-label="Menu du site">
+          <ul className="border-t border-white/25">
+            {menu.map(({ label, to }, i) => (
+              <li key={to}>
+                <Link
+                  to={to}
+                  onClick={onClose}
+                  aria-current={to === pathname ? "page" : undefined}
+                  className="menu-item"
+                >
+                  <span aria-hidden="true" className="font-label text-[11px] tracking-[0.1em] text-[#e6e5e2]">
+                    0{i + 1}
+                  </span>
+                  <span className="menu-word">{label}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+          <Link
+            to={contactLink.to}
+            onClick={onClose}
+            className="mt-[14px] flex min-h-[42px] items-center justify-center border border-[#edeae3] bg-[#edeae3] font-label text-xs font-medium uppercase tracking-[0.16em] text-ink transition-colors duration-300 hover:bg-transparent hover:text-white focus-visible:bg-transparent focus-visible:text-white"
+          >
+            {contactLink.label}
+          </Link>
+        </nav>
+
+        <a
+          href={instagram.href}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="flex min-h-[28px] items-center gap-2 self-end font-label text-[11px] font-medium uppercase tracking-[0.14em] hover:opacity-70 [&_svg]:w-[9px]"
+        >
+          {instagram.label}
+          <Arrow />
+        </a>
+      </div>
+    </dialog>
+  );
+}

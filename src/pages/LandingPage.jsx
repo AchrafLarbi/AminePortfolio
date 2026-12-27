@@ -1,36 +1,30 @@
-import Header from "../components/layout/Header";
+import { useEffect } from "react";
 import AcceuilPage from "../components/AcceuilPage";
-import Services from "../components/Services";
-import Galerie from "../components/Galerie";
-import WeddingOffers from "../components/WeddingOffers";
 import FeedbackForm from "../components/FeedbackForm";
-import QuoteSection from "../components/Quote";
-import Footer from "../components/layout/Footer";
+import Quote from "../components/Quote";
+import Services from "../components/Services";
+import WeddingOffers from "../components/WeddingOffers";
+import Biographie from "../components/home/Biographie";
+import PhotoLinks from "../components/home/PhotoLinks";
+import PortfolioBand from "../components/home/PortfolioBand";
+import Seances from "../components/home/Seances";
 
-const LandingPage = () => {
+export default function LandingPage() {
+  useEffect(() => {
+    document.title = "Captured By Amine";
+  }, []);
+
   return (
-    <div className="relative w-full h-full">
-      {/* Header Component */}
-      <div className="relative z-50">
-        <Header />
-      </div>
-
-      {/* Main Content */}
-      <main className="relative z-[1]">
-        <AcceuilPage />
-        <Services />
-        <Galerie />
-        <WeddingOffers />
-        <FeedbackForm />
-        <QuoteSection />
-      </main>
-
-      {/* Footer Component */}
-      <div className="relative z-[1]">
-        <Footer />
-      </div>
-    </div>
+    <>
+      <AcceuilPage />
+      <PhotoLinks />
+      <Services />
+      <PortfolioBand />
+      <Biographie />
+      <Quote />
+      <Seances />
+      <WeddingOffers />
+      <FeedbackForm />
+    </>
   );
-};
-
-export default LandingPage;
+}

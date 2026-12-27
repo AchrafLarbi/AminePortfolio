@@ -6,9 +6,9 @@ import { fileURLToPath } from "url";
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, "..");
 
+// Originals are read from "path"; the web versions are written to "out".
 const DIRS = [
-  { path: path.join(ROOT, "src/assets/galerie"), type: "gallery" },
-  { path: path.join(ROOT, "src/assets/acceuil"), type: "hero" },
+  { path: path.join(ROOT, "src/assets/originaux/galerie"), out: path.join(ROOT, "src/assets/galerie"), type: "gallery" },
 ];
 
 const EXTENSIONS = [".jpg", ".jpeg", ".png"];
@@ -29,7 +29,7 @@ const TARGET_SIZES = {
   },
 };
 
-async function optimizeImage(filePath, type = "gallery") {
+async function optimizeImage(filePath, dirPath, type = "gallery") {
   const ext = path.extname(filePath).toLowerCase();
   if (!EXTENSIONS.includes(ext)) return null;
 
@@ -38,7 +38,6 @@ async function optimizeImage(filePath, type = "gallery") {
 
   const baseName = path.basename(filePath);
   const nameWithoutExt = path.parse(baseName).name;
-  const dirPath = path.dirname(filePath);
 
   const srcSize = fs.statSync(filePath).size / 1024;
   const targets = TARGET_SIZES[type] || TARGET_SIZES.gallery;
@@ -92,6 +91,55 @@ function formatSize(bytes) {
   return bytes.toFixed(2) + " KB";
 }
 
+// Lighter copies of the gallery photos (720px on the short side), used on phones
+// and in small frames. Only the missing ones are created.
+async function createSmallVersions() {
+  const source = path.join(ROOT, "src/assets/galerie");
+  const target = path.join(source, "small");
+  fs.mkdirSync(target, { recursive: true });
+
+  const missing = fs
+    .readdirSync(source)
+    .filter((file) => file.endsWith(".webp") && !fs.existsSync(path.join(target, file)));
+
+  await Promise.all(
+    missing.map((file) =>
+      sharp(path.join(source, file))
+        .resize({ width: 720, height: 720, fit: "outside", withoutEnlargement: true })
+        .webp({ quality: 78, effort: 5 })
+        .toFile(path.join(target, file)),
+    ),
+  );
+  console.log(`📱 Lighter copies created: ${missing.length}\n`);
+}
+
+// Large copies (2700px on the long side) made from the originals, for big and
+// high-density screens. Only the missing ones are created.
+async function createLargeVersions() {
+  const originals = path.join(ROOT, "src/assets/originaux/galerie");
+  const source = path.join(ROOT, "src/assets/galerie");
+  const target = path.join(source, "large");
+  fs.mkdirSync(target, { recursive: true });
+
+  const missing = fs
+    .readdirSync(originals)
+    .filter((file) => EXTENSIONS.includes(path.extname(file).toLowerCase()))
+    .map((file) => ({ file, webp: `${path.parse(file).name}.webp` }))
+    .filter(
+      ({ webp }) =>
+        fs.existsSync(path.join(source, webp)) && !fs.existsSync(path.join(target, webp)),
+    );
+
+  for (const { file, webp } of missing) {
+    await sharp(path.join(originals, file))
+      .rotate()
+      .resize({ width: 2700, height: 2700, fit: "inside", withoutEnlargement: true })
+      .webp({ quality: 84, effort: 5 })
+      .toFile(path.join(target, webp));
+  }
+  console.log(`🖥️ Large copies created: ${missing.length}\n`);
+}
+
 async function main() {
   console.log("🎨 Optimizing Photography Portfolio Images\n");
   console.log("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n");
@@ -120,7 +168,7 @@ async function main() {
     for (const file of imageFiles) {
       const filePath = path.join(dir, file);
       try {
-        const result = await optimizeImage(filePath, type);
+        const result = await optimizeImage(filePath, dirInfo.out, type);
         if (result) {
           processedCount++;
           const origSizeNum = parseFloat(result.originalSize);
@@ -167,4 +215,4 @@ async function main() {
   console.log(`   Updated .webp versions ready for deployment.\n`);
 }
 
-main().catch(console.error);
+main().then(createSmallVersions).then(createLargeVersions).catch(console.error);

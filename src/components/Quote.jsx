@@ -1,59 +1,85 @@
-"use client";
+import { useState } from "react";
+import { words } from "../data/site";
+import { useInView } from "../hooks/useInView";
+import { useReducedMotion } from "../hooks/useMedia";
+import { useSlideshow } from "../hooks/useSlideshow";
+import { ArrowButton } from "./ui/Arrow";
+import Photo from "./ui/Photo";
 
-import { useEffect, useState } from "react";
-import { motion } from "framer-motion";
-
-export default function QuoteDisplay() {
-  const [isVisible, setIsVisible] = useState(false);
-
-  useEffect(() => {
-    setIsVisible(true);
-  }, []);
+// Dark band with short texts one after the other. The texts are in src/data/site.js.
+export default function Quote() {
+  const [ref, inView] = useInView();
+  const reduced = useReducedMotion();
+  const [paused, setPaused] = useState(false);
+  const [index, move] = useSlideshow(words.length, {
+    interval: 6000,
+    running: inView && !paused,
+  });
 
   return (
-    <div className="flex flex-col items-center justify-center bg-gray-100 px-4 py-8 sm:px-6 sm:py-10 md:py-12">
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: isVisible ? 1 : 0, y: isVisible ? 0 : 20 }}
-        transition={{ duration: 0.8, ease: "easeOut" }}
-        className="w-full max-w-3xl"
-      >
-        <div className="flex flex-col items-center gap-4 sm:flex-row sm:items-start sm:gap-6">
-          <motion.div
-            initial={{ opacity: 0, scale: 0.8 }}
-            animate={{ opacity: isVisible ? 1 : 0, scale: isVisible ? 1 : 0.8 }}
-            transition={{ duration: 0.6, delay: 0.3 }}
-            className="mb-2 sm:mb-0"
+    <section
+      ref={ref}
+      aria-roledescription="carrousel"
+      aria-labelledby="ma-vision"
+      className="bg-night text-white"
+    >
+      <div className="mx-auto grid gap-[23px] px-[6vw] pb-[23px] pt-8 tab:w-lead tab:grid-cols-[1.72fr_1fr] tab:items-center tab:gap-[clamp(32px,4vw,77px)] tab:px-0 tab:py-[clamp(36px,3vw,56px)]">
+        <div className="max-tab:order-2">
+          <h2
+            id="ma-vision"
+            className="mb-4 font-label text-[10px] uppercase leading-[1.4] tracking-[0.16em]"
           >
-            <svg
-              width="60"
-              height="60"
-              viewBox="0 0 80 80"
-              fill="none"
-              xmlns="http://www.w3.org/2000/svg"
-              className="h-16 w-16 sm:h-20 sm:w-20 md:h-24 md:w-24"
-            >
-              <path
-                d="M68.9885 46.8337C71.8319 45.8859 74.1066 44.1799 75.8126 41.7156C77.5186 39.4409 78.3717 36.8818 78.3717 34.0385C78.5612 31.1951 77.803 28.3517 76.097 25.5083C74.5805 22.8545 72.1162 20.5797 68.7041 18.6841C63.2069 15.8408 58.3731 15.0825 54.2028 16.4094C50.0325 17.9259 47.0944 20.2006 45.3883 23.2336C44.4405 24.75 43.6823 26.8352 43.1136 29.489C42.7345 32.1429 42.5449 34.8915 42.5449 37.7349C42.7345 40.7678 43.1136 43.706 43.6823 46.5494C44.251 49.3928 45.104 51.7623 46.2413 53.6579C47.1891 54.9848 48.3265 56.4065 49.6534 57.9229C50.7908 59.2499 52.1177 60.5768 53.6342 61.9037C55.3402 63.2306 57.2358 64.4627 59.3209 65.6001L69.2728 65.0314C67.9459 63.5149 66.7138 62.0932 65.5764 60.7663C64.6286 59.629 63.7756 58.5864 63.0173 57.6386C62.2591 56.6908 61.5009 55.8378 60.7426 55.0796C59.4157 53.7526 58.3731 52.4257 57.6149 51.0988C56.8567 49.9614 56.1932 48.7293 55.6245 47.4024C55.2454 46.0755 55.2454 44.7486 55.6245 43.4216C58.0888 46.0755 60.9322 47.4024 64.1547 47.4024C65.6712 47.4024 67.2824 47.2128 68.9885 46.8337ZM29.7497 45.412C32.4035 43.8955 34.2991 41.8104 35.4365 39.1566C36.7634 36.6923 37.2373 34.0385 36.8582 31.1951C36.479 28.3517 35.2469 25.6978 33.1617 23.2336C31.2661 20.7693 28.4228 18.8737 24.6316 17.5468C18.7552 15.6512 13.9215 15.746 10.1303 17.8311C6.33908 20.1058 3.78003 22.8545 2.45312 26.077C1.88444 27.783 1.6001 29.9629 1.6001 32.6168C1.6001 35.2706 1.88444 38.0192 2.45312 40.8626C3.02179 43.706 3.78003 46.4546 4.72783 49.1084C5.67563 51.7623 6.90776 53.9422 8.42424 55.6482C9.56159 56.9751 10.8885 58.2073 12.405 59.3446C13.7319 60.2924 15.2484 61.335 16.9544 62.4724C18.85 63.6097 20.9352 64.6523 23.2099 65.6001L33.1617 63.041C31.6453 61.7141 30.2236 60.5768 28.8967 59.629C27.7593 58.6812 26.7167 57.8282 25.7689 57.0699C24.8211 56.3117 23.8733 55.5534 22.9255 54.7952C21.5986 53.6579 20.4613 52.5205 19.5135 51.3831C18.5657 50.4353 17.7126 49.298 16.9544 47.9711C16.1962 46.8337 15.9118 45.6016 16.1014 44.2747C17.6179 45.412 19.1343 46.0755 20.6508 46.265C22.3569 46.6442 23.8733 46.7389 25.2002 46.5494C26.7167 46.3598 28.2332 45.9807 29.7497 45.412Z"
-                fill="#062126"
-              />
-            </svg>
-          </motion.div>
+            Ma vision
+          </h2>
 
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: isVisible ? 1 : 0 }}
-            transition={{ duration: 1, delay: 0.5 }}
-            className="flex-1 py-4 text-center sm:py-6 sm:text-left md:py-8"
-          >
-            <h1 className="font-Abhaya text-3xl font-medium leading-tight text-[#2B3D4F] sm:text-4xl md:text-4xl">
-              Chaque événement est éphémère,
-              <br className="hidden sm:block" />
-              mais une photo le rend inoubliable.
-            </h1>
-          </motion.div>
+          {/* All the texts share one grid cell, so the band keeps the same height. */}
+          <div className="grid" aria-live={paused || reduced ? "polite" : "off"}>
+            {words.map(({ text, accent, author }, i) => {
+              const [before, after] = accent ? text.split(accent) : [text, ""];
+              const current = i === index;
+              return (
+                <figure
+                  key={text}
+                  className={`col-start-1 row-start-1 ${current ? "quote-in" : "invisible"}`}
+                >
+                  <blockquote className="quote">
+                    {before}
+                    {accent && <em>{accent}</em>}
+                    {after}
+                  </blockquote>
+                  {author && (
+                    <figcaption className="mt-4 font-garamond text-lg italic">{author}</figcaption>
+                  )}
+                </figure>
+              );
+            })}
+          </div>
+
+          <div className="-ml-[7px] mt-6 flex items-center tab:mt-9">
+            <ArrowButton to="left" width={29} label="Texte précédent" onClick={() => move(-1)} />
+            {!reduced && (
+              <button
+                type="button"
+                className="arrow-btn"
+                onClick={() => setPaused((value) => !value)}
+                aria-label={paused ? "Relancer le défilement" : "Mettre le défilement en pause"}
+              >
+                <svg width="10" height="12" viewBox="0 0 10 12" stroke="currentColor" fill="none" aria-hidden="true">
+                  <path d={paused ? "M1.5 1v10l7.5-5z" : "M2 .5v11M8 .5v11"} strokeWidth="1.2" />
+                </svg>
+              </button>
+            )}
+            <ArrowButton to="right" width={29} label="Texte suivant" onClick={() => move(1)} />
+          </div>
         </div>
-      </motion.div>
-    </div>
+
+        <Photo
+          key={words[index].photo}
+          id={words[index].photo}
+          sizes="(min-width: 681px) 860px, 480px"
+          className="mx-auto aspect-[.77] w-[206px] object-cover tab:w-full"
+        />
+      </div>
+    </section>
   );
 }

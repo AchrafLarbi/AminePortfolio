@@ -1,41 +1,655 @@
-@import url("https://fonts.googleapis.com/css2?family=Onest:wght@100..900&family=Open+Sans:ital,wght@0,670;1,670&family=Rubik:ital,wght@0,300..900;1,300..900&family=Space+Grotesk:wght@300..700&display=swap");
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-body {
-  font-family: "Onest";
-  background-color: #F6F5F5;
-}
+@layer base {
+  :root {
+    --header: 62px;
+  }
+  @media (min-width: 681px) {
+    :root {
+      --header: 74px;
+    }
+  }
+  @media (min-width: 981px) {
+    :root {
+      --header: 82px;
+    }
+  }
 
-/* ─── Gallery Masonry Responsive ─── */
-.gallery-masonry {
-  column-count: 1;
-  column-gap: 0.75rem;
-}
+  html {
+    scroll-padding-top: var(--header);
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    @apply bg-white font-sans text-ink;
+    font-size: 16px;
+    line-height: 1.5;
+    font-synthesis: none;
+  }
+  /* Set while the menu or the photo viewer is open (see useModal). */
+  html.is-locked {
+    overflow: hidden;
+  }
+  html.is-locked body,
+  html.is-locked .site-header {
+    padding-right: var(--scrollbar, 0);
+  }
 
-@media (min-width: 640px) {
-  .gallery-masonry {
-    column-count: 2;
-    column-gap: 1rem;
+  a,
+  button {
+    transition: opacity 0.25s;
+  }
+  :focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 4px;
+  }
+  [tabindex="-1"]:focus {
+    outline: none;
   }
 }
 
-@media (min-width: 1024px) {
-  .gallery-masonry {
-    column-count: 3;
-    column-gap: 1rem;
+@layer components {
+  /* ---------- Lettering ---------- */
+
+  /* Light section titles: capitals and roman letters mixed with <em> italics. */
+  .title {
+    @apply font-title text-title;
+    font-weight: 315;
+    font-optical-sizing: none;
+    font-variation-settings: "opsz" 16;
+    letter-spacing: -0.03em;
+    line-height: 1.09;
+  }
+  .title-xl {
+    font-size: clamp(34px, 10vw, 50px);
+  }
+  .title-lg {
+    font-size: clamp(34px, 10vw, 43px);
+  }
+  .title-md {
+    font-size: clamp(28px, 8vw, 42px);
+  }
+  .title-lead {
+    font-size: clamp(27px, 8.35vw, 45px);
+  }
+  .title-card {
+    font-size: clamp(17px, 4.7vw, 22px);
+    line-height: 1.16;
+  }
+  @media (min-width: 681px) {
+    .title-xl {
+      font-size: clamp(38px, 4vw, 60px);
+    }
+    .title-lg {
+      font-size: clamp(38px, 4.5vw, 55px);
+    }
+    .title-md {
+      font-size: clamp(32px, 3.12vw, 49px);
+    }
+    .title-lead {
+      font-size: clamp(30px, 3.02vw, 51px);
+    }
+    .title-card {
+      font-size: clamp(20px, 1.68vw, 27px);
+    }
+  }
+
+  .text {
+    @apply text-body;
+    font-size: max(clamp(16px, 0.9vw + 3px, 17.3px), 0.74vw);
+    line-height: 1.63;
+    max-width: 24em;
+  }
+  .text + .text {
+    margin-top: 0.8em;
+  }
+  @media (min-width: 981px) {
+    .text {
+      line-height: 1.55;
+    }
+  }
+
+  .label {
+    @apply font-label uppercase;
+    font-size: 12px;
+    line-height: 1.4;
+    letter-spacing: 0.135em;
+  }
+
+  /* ---------- Links and buttons ---------- */
+
+  .btn {
+    @apply inline-flex items-center gap-1 border border-current px-[19px] py-[12px] font-label uppercase;
+    font-size: 11px;
+    line-height: 1.45;
+    letter-spacing: 0.12em;
+    transition:
+      background-color 0.3s,
+      border-color 0.3s,
+      color 0.3s;
+  }
+  .btn:hover,
+  .btn:focus-visible {
+    @apply border-ink bg-ink text-white;
+  }
+  .btn-light:hover,
+  .btn-light:focus-visible {
+    @apply border-white bg-white text-ink;
+  }
+  .btn svg {
+    width: 0.8em;
+    height: 0.8em;
+    opacity: 0.75;
+  }
+
+  .text-link {
+    @apply relative inline-flex items-center gap-[14px] pb-[8px] font-link text-ink;
+    font-size: 15px;
+    line-height: 1.35;
+  }
+  .text-link::after {
+    content: "";
+    @apply absolute inset-x-0 bottom-0 h-px bg-underline;
+    transform-origin: left;
+    transition: transform 0.65s;
+  }
+  .text-link:hover::after {
+    transform: scaleX(0.58);
+  }
+  .text-link svg {
+    width: 0.8em;
+    height: 0.8em;
+  }
+  @media (min-width: 981px) {
+    .text-link {
+      font-size: 14px;
+    }
+  }
+
+  .arrow-btn {
+    @apply grid h-11 w-11 shrink-0 cursor-pointer place-items-center;
+  }
+  .arrow-btn:hover {
+    opacity: 0.6;
+  }
+
+  /* Pause buttons that only appear for keyboard users. */
+  .reveal-on-focus:not(:focus-visible) {
+    @apply sr-only;
+  }
+
+  /* ---------- Photos that fade into each other ---------- */
+
+  .fade-photo {
+    @apply absolute inset-0 h-full w-full object-cover opacity-0;
+    transition: opacity 1.2s ease;
+  }
+  .fade-photo[data-on="true"] {
+    opacity: 1;
+  }
+  .fade-photo.is-hero {
+    transform: scale(1.002);
+    transition:
+      opacity 1.65s ease,
+      transform 9s linear;
+  }
+  .fade-photo.is-hero[data-on="true"] {
+    transform: scale(1.04);
+  }
+
+  /* ---------- Opening screen ---------- */
+
+  .hero {
+    height: max(440px, min(156vw, 100svh - var(--header)));
+  }
+  .hero-veil {
+    background:
+      linear-gradient(180deg, transparent 38%, #14120c40 62%, #17130d80 100%),
+      radial-gradient(ellipse 78% 30% at 50% 72%, #12110966, transparent);
+  }
+  .hero-title {
+    @apply font-display uppercase;
+    font-optical-sizing: none;
+    font-size: min(11.55vw, 59px);
+    line-height: 1.04;
+    letter-spacing: -0.04em;
+    text-shadow: 0 1px 14px #2c201940;
+  }
+  .hero-title em {
+    @apply block normal-case;
+    font-size: 0.81em;
+    line-height: 0.96;
+    letter-spacing: -0.055em;
+  }
+  .hero-label {
+    @apply font-sans font-semibold uppercase;
+    font-size: clamp(11px, 2.95vw, 14px);
+    line-height: 1.4;
+    letter-spacing: 0.085em;
+    margin-top: 16px;
+    text-shadow: 0 1px 10px #2c201966;
+  }
+  .hero-link {
+    @apply absolute bottom-[5.7%] left-1/2 -translate-x-1/2 whitespace-nowrap border-b border-current pb-[5px] font-label uppercase;
+    font-size: 11px;
+    line-height: 1.45;
+    letter-spacing: 0.12em;
+  }
+  .hero-link:hover {
+    opacity: 0.7;
+  }
+  @media (min-width: 681px) {
+    .hero {
+      height: clamp(440px, 100svh - var(--header), 93vw);
+    }
+    .hero-title {
+      font-size: min(8.7vw, 12svh, 121px);
+    }
+    .hero-label {
+      font-size: clamp(15px, 1.2vw, 20px);
+      letter-spacing: 0.105em;
+      margin-top: 24px;
+    }
+    .hero-link {
+      bottom: auto;
+      top: calc(50% + min(16vw, 22svh, 228px));
+      font-size: 13px;
+    }
+    .hero-veil {
+      background:
+        linear-gradient(180deg, transparent 11%, #14140b12 34%, #14120c2a 64%, #17130d3b 99%),
+        radial-gradient(ellipse 29% 42% at 50% 53%, #12110988, transparent);
+    }
+  }
+
+  .signature {
+    @apply font-title italic text-ink;
+    font-weight: 315;
+    font-optical-sizing: none;
+    font-variation-settings: "opsz" 16;
+    font-size: clamp(20px, 6.1vw, 32px);
+    line-height: 1.2;
+    letter-spacing: -0.035em;
+    padding-top: 46px;
+  }
+  @media (min-width: 681px) {
+    .signature {
+      font-size: clamp(28px, 3.45vw, 62px);
+      line-height: 1.12;
+      padding-top: clamp(46px, 5.7vw, 105px);
+    }
+  }
+
+  /* ---------- Footer ---------- */
+
+  .footer-phone {
+    @apply flex w-fit max-w-full items-center whitespace-nowrap font-display;
+    gap: 0.28em;
+    font-size: min(8.4vw, 168px);
+    line-height: 1;
+    letter-spacing: -0.025em;
+    word-spacing: 0.06em;
+  }
+  .footer-phone-arrow {
+    @apply grid shrink-0 place-items-center border border-white/50;
+    width: 0.72em;
+    height: 0.72em;
+    transition: background-color 0.4s ease, color 0.4s ease;
+  }
+  .footer-phone-arrow svg {
+    width: 38%;
+    stroke-width: 0.8;
+    transition: transform 0.4s ease;
+  }
+  .footer-phone:hover .footer-phone-arrow {
+    @apply bg-white text-night;
+  }
+  .footer-phone:hover svg {
+    transform: translate(8%, -8%);
+  }
+  .footer-link {
+    @apply inline-flex items-center gap-2;
+    background: linear-gradient(currentColor, currentColor) left 100% / 0 1px no-repeat;
+    transition: background-size 0.5s ease;
+  }
+  .footer-link:hover {
+    background-size: 100% 1px;
+  }
+  .footer-link svg {
+    @apply w-[10px];
+  }
+
+  /* ---------- Three tall photo links ---------- */
+
+  .photo-link {
+    @apply relative block overflow-hidden text-white;
+    aspect-ratio: 0.905;
+  }
+  .photo-link img {
+    @apply h-full w-full object-cover;
+    transition: transform 1.5s ease;
+  }
+  .photo-link:hover img {
+    transform: scale(1.045);
+  }
+  .photo-link-text {
+    @apply absolute inset-0 font-garamond;
+    padding: 8vw 7.6vw;
+    background: linear-gradient(165deg, #14110885, transparent 58%, #0a080540);
+    font-size: clamp(36px, 11.8vw, 70px);
+    line-height: 0.98;
+    letter-spacing: -0.02em;
+  }
+  .photo-link-text em {
+    @apply block;
+    letter-spacing: -0.04em;
+  }
+  @media (min-width: 681px) {
+    .photo-link {
+      aspect-ratio: 0.65;
+    }
+    .photo-link-text {
+      padding: 10% 7%;
+      background: linear-gradient(#100f0d7a, transparent 58%, #100f0d44);
+      font-size: min(3vw, 37px);
+      letter-spacing: -0.045em;
+    }
+    .photo-link-text em {
+      letter-spacing: -0.045em;
+    }
+  }
+  /* With a mouse, the title fades in over the photo. Touch screens always show it. */
+  @media (min-width: 681px) and (hover: hover) {
+    .photo-link-text {
+      opacity: 0;
+      transition: opacity 0.45s;
+    }
+    .photo-link:hover .photo-link-text,
+    .photo-link:focus-visible .photo-link-text {
+      opacity: 1;
+    }
+  }
+
+  /* ---------- Services ---------- */
+
+  .fold {
+    @apply border-b border-line py-4 tab:py-[15px];
+  }
+  .fold summary {
+    @apply flex cursor-pointer list-none items-center justify-between font-garamond;
+    font-size: clamp(20px, 6.1vw, 30px);
+    line-height: 1.2;
+  }
+  @media (min-width: 681px) {
+    .fold summary {
+      font-size: 25px;
+    }
+  }
+  .fold summary::-webkit-details-marker {
+    display: none;
+  }
+  .fold summary::after {
+    content: "+";
+  }
+  .fold[open] summary::after {
+    content: "\2212";
+  }
+
+  /* ---------- Black band with moving photos ---------- */
+
+  .reel-band {
+    --reel-gap: 7px;
+    --reel-height: 51vw;
+    @apply relative overflow-hidden border-y-[14px] border-coal bg-coal py-0 text-white tab:py-3;
+  }
+  .reel {
+    @apply flex w-max;
+    gap: var(--reel-gap);
+    animation: reel 80s linear infinite;
+    will-change: transform;
+  }
+  .reel img {
+    height: var(--reel-height);
+    width: auto;
+    max-width: none;
+  }
+  .reel + .reel {
+    position: relative;
+    left: -9vw;
+    margin-top: var(--reel-gap);
+    animation-duration: 92s;
+    animation-direction: reverse;
+  }
+  .reel-band:hover .reel,
+  .reel-band.is-still .reel {
+    animation-play-state: paused;
+  }
+  .reel-veil {
+    background:
+      linear-gradient(#130f0a3b, #130f0a52),
+      radial-gradient(ellipse 46% 52% at center, #1d1312a1, transparent);
+  }
+  .reel-title {
+    @apply font-display uppercase;
+    font-optical-sizing: none;
+    font-size: 11.2vw;
+    line-height: 1.02;
+    letter-spacing: -0.04em;
+  }
+  .reel-title em {
+    @apply block normal-case;
+    font-size: 0.95em;
+    line-height: 0.96;
+  }
+  @media (min-width: 681px) {
+    .reel-band {
+      --reel-gap: 12px;
+      --reel-height: max(clamp(190px, 19vw, 268px), 13.4vw);
+    }
+    .reel-title {
+      font-size: clamp(54px, 7vw, 92px);
+    }
+    .reel-title em {
+      font-size: 0.76em;
+    }
+  }
+
+  /* ---------- Dark band "Ma vision" ---------- */
+
+  .quote {
+    @apply font-garamond;
+    text-wrap: balance;
+    font-size: clamp(20px, 5.95vw, 28px);
+    line-height: 1.14;
+    letter-spacing: -0.043em;
+  }
+  .quote-in {
+    animation: quote-in 0.48s ease;
+  }
+  @media (min-width: 681px) {
+    .quote {
+      font-size: clamp(26px, 2.18vw, 39px);
+      line-height: 1.13;
+      letter-spacing: -0.026em;
+    }
+  }
+
+  /* ---------- Prices ---------- */
+
+  .price {
+    @apply font-title text-title;
+    font-weight: 315;
+    font-optical-sizing: none;
+    font-variation-settings: "opsz" 16;
+    font-size: clamp(68px, 7.2vw, 116px);
+    line-height: 1;
+    letter-spacing: -0.045em;
+    text-indent: -0.05em; /* lines the figures up with the text below */
+  }
+
+  /* ---------- Contact form ---------- */
+
+  .field {
+    @apply block w-full rounded-none border-0 border-b border-ink/45 bg-transparent px-0 pb-[9px] pt-[6px] font-sans text-ink;
+    font-size: 16px;
+    line-height: 1.55;
+    transition:
+      border-color 0.3s,
+      box-shadow 0.3s;
+  }
+  .field:hover {
+    @apply border-ink;
+  }
+  .field:focus {
+    @apply border-ink outline-none;
+    box-shadow: inset 0 -1px 0 #24221e;
+  }
+  .field[aria-invalid="true"] {
+    border-color: #96281b;
+  }
+
+  /* ---------- Portfolio page ---------- */
+
+  .folio-title {
+    @apply font-title;
+    font-weight: 315;
+    font-optical-sizing: none;
+    font-variation-settings: "opsz" 16;
+    font-size: clamp(34px, min(10.4vw, 40.6px), 41px);
+    line-height: 0.98;
+    letter-spacing: -0.043em;
+    color: #201f1b;
+  }
+  .folio-title em {
+    letter-spacing: -0.036em;
+  }
+  @media (min-width: 681px) {
+    .folio-title {
+      font-size: clamp(40px, 4.35vw, 68px);
+    }
+  }
+  .folio-heading {
+    @apply font-title;
+    font-weight: 315;
+    font-optical-sizing: none;
+    font-variation-settings: "opsz" 16;
+    letter-spacing: -0.032em;
+    line-height: 1.03;
+    color: #201f1b;
+  }
+  .folio-heading em {
+    @apply text-taupe;
+    letter-spacing: -0.036em;
+  }
+  .folio-heading.is-rail {
+    letter-spacing: -0.022em;
+    line-height: 1.12;
+    color: #322e28;
+  }
+  .folio-heading.is-rail em {
+    letter-spacing: -0.018em;
+  }
+
+  .rail {
+    @apply flex gap-1 overflow-x-auto;
+    scroll-snap-type: x mandatory;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+  }
+  .rail::-webkit-scrollbar {
+    display: none;
+  }
+  .rail-photo {
+    @apply block shrink-0 cursor-zoom-in overflow-hidden;
+    flex-basis: 68%;
+    aspect-ratio: 3 / 4;
+    scroll-snap-align: center;
+  }
+  .rail-photo img,
+  .grid-photo img {
+    transition: transform 0.75s;
+  }
+  .rail-photo:hover img,
+  .grid-photo:hover img {
+    transform: scale(1.035);
+  }
+  @media (max-width: 680px) {
+    /* Side margins so that the first and last photos can sit in the middle. */
+    .rail::before,
+    .rail::after {
+      content: "";
+      flex: 0 0 calc(16% - 4px);
+    }
+  }
+  @media (min-width: 681px) {
+    .rail-photo {
+      flex-basis: max(308px, calc(22vw - 4px));
+      scroll-snap-align: start;
+    }
+  }
+
+  /* ---------- Menu and photo viewer ---------- */
+
+  .menu-panel {
+    @apply fixed inset-y-0 left-auto right-0 m-0 h-dvh max-h-none overflow-y-auto border-0 p-0;
+    width: min(89vw, max(28vw, 380px));
+    max-width: none;
+    background: #101010;
+    color: #faf9f6;
+    overscroll-behavior: contain;
+  }
+  .menu-panel::backdrop {
+    background: #00000020;
+  }
+  .menu-item {
+    @apply flex items-center justify-between border-b font-title;
+    border-color: #ffffff44;
+    font-weight: 315;
+    font-optical-sizing: none;
+    font-variation-settings: "opsz" 16;
+    font-size: clamp(22px, min(3.9svh, 7.35vw), 41px);
+    line-height: 1.1;
+    letter-spacing: -0.025em;
+    padding-block: clamp(4px, 0.85svh, 10px);
+  }
+  .menu-item:hover .menu-word,
+  .menu-item:focus-visible .menu-word,
+  .menu-item[aria-current="page"] .menu-word {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.18em;
+  }
+
+  .viewer {
+    @apply fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none border-0 p-0 text-white;
+    background: #171715;
   }
 }
 
-.gallery-item {
-  break-inside: avoid;
-  -webkit-column-break-inside: avoid;
-  margin-bottom: 0.75rem;
+@keyframes reel {
+  to {
+    transform: translate3d(calc(-100% / 3 - var(--reel-gap) / 3), 0, 0);
+  }
+}
+@keyframes quote-in {
+  from {
+    opacity: 0.3;
+  }
 }
 
-@media (min-width: 640px) {
-  .gallery-item {
-    margin-bottom: 1rem;
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    scroll-behavior: auto !important;
+    transition: none !important;
+  }
+  .fade-photo.is-hero[data-on="true"],
+  .photo-link:hover img,
+  .rail-photo:hover img,
+  .grid-photo:hover img {
+    transform: none;
   }
 }

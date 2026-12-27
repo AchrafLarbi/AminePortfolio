@@ -1,297 +1,172 @@
-"use client";
+/* eslint-disable react/prop-types */
+import { useState } from "react";
+import { Link } from "react-router-dom";
+import { useInView } from "../hooks/useInView";
+import { useMedia } from "../hooks/useMedia";
+import { useSlideshow } from "../hooks/useSlideshow";
+import { Arrow, ArrowButton } from "./ui/Arrow";
+import Crossfade from "./ui/Crossfade";
 
-import { useState, useEffect, useRef } from "react";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+// The best photos only. "focus" is the part of the photo that must stay visible when it is
+// cropped; "narrow" replaces it on phones and tablets, where the frames are tall.
+const LEFT = [
+  { id: "04787", focus: "50% 30%" },
+  { id: "02474", focus: "50% 30%" },
+  { id: "08127", focus: "42% 50%", narrow: "37% 50%" },
+  { id: "06256", focus: "50% 32%" },
+  { id: "04060", focus: "75% 50%", narrow: "47% 50%" },
+];
+const RIGHT = [
+  { id: "00629", focus: "68% 50%" },
+  { id: "06254", focus: "25% 30%", narrow: "53% 50%" },
+  { id: "04442", focus: "50% 30%", narrow: "70% 50%" },
+  { id: "02558", focus: "50% 24%" },
+  { id: "06666", focus: "50% 32%" },
+];
+const forNarrow = (slides) => slides.map(({ id, focus, narrow }) => ({ id, focus: narrow ?? focus }));
+const LEFT_TABLET = forNarrow(LEFT);
+const RIGHT_TABLET = forNarrow(RIGHT);
+const PHONE = LEFT_TABLET.flatMap((slide, i) => [slide, RIGHT_TABLET[i]]);
 
-import photographer1 from "../assets/acceuil/acc1-1.webp";
-import cameraDisplay1 from "../assets/acceuil/xx.webp";
-import eventVenue1 from "../assets/acceuil/xxx.webp";
-import photographer2 from "../assets/acceuil/acc2-1.webp";
-import cameraDisplay2 from "../assets/acceuil/xxxx.webp";
-import eventVenue2 from "../assets/acceuil/xxxxx.webp";
+// Same height as .hero in index.css.
+const HERO_HEIGHT = "max(440px, min(156vw, 100vh - 62px))";
 
-const slides = [
-  {
-    title: "Photographe Professionnel",
-    subtitle: "",
-    description:
-      "Je suis un photographe souriant, naturel et à l’écoute, avec une approche élégante et discrète. Lors de votre mariage, je veille à créer une atmosphère détendue afin que vous puissiez profiter pleinement de chaque instant. Je capture naturellement les émotions, les regards, les sourires et les moments spontanés, tout en restant attentif aux détails qui rendent votre journée unique et inoubliable.",
-    images: {
-      main: photographer1,
-      camera: cameraDisplay1,
-      venue: eventVenue1,
-    },
-  },
-  {
-    title: "Vos Moments, Vos Émotions, Votre Histoire",
-    subtitle: "",
-    description:
-      "Votre mariage est rempli de moments qui ne se répètent qu’une fois : un regard, un sourire, une larme, un éclat de rire, une étreinte. Je les capture naturellement, avec discrétion et attention, pour créer des images élégantes et authentiques qui vous permettront de revivre votre journée encore et encore.",
-    images: {
-      main: photographer2,
-      camera: cameraDisplay2,
-      venue: eventVenue2,
-    },
-  },
+const INTRO = [
+  { id: "09226", focus: "50% 70%" },
+  { id: "06579", focus: "50% 40%" },
+  { id: "07882", focus: "50% 85%" },
 ];
 
-export default function AcceuilPage() {
-  const [currentSlide, setCurrentSlide] = useState(0);
-  const [isTransitioning, setIsTransitioning] = useState(false);
-  const [direction, setDirection] = useState("right");
-  const [touchStart, setTouchStart] = useState(null);
-  const [touchEnd, setTouchEnd] = useState(null);
-  const slideContainerRef = useRef(null);
+function HeroSlides({ slides, interval, offset, running, sizes }) {
+  const [index] = useSlideshow(slides.length, { interval, offset, running });
+  return (
+    <div className="relative overflow-hidden">
+      <Crossfade
+        slides={slides}
+        index={index}
+        sizes={sizes}
+        frameHeight={HERO_HEIGHT}
+        eager
+        className="is-hero"
+      />
+    </div>
+  );
+}
 
-  const handleSlideChange = (newSlide, newDirection) => {
-    if (isTransitioning) return;
-
-    setDirection(newDirection);
-    setIsTransitioning(true);
-
-    setTimeout(() => {
-      setCurrentSlide(newSlide);
-
-      setTimeout(() => {
-        setIsTransitioning(false);
-      }, 50);
-    }, 300);
-  };
-
-  const nextSlide = () => {
-    const newSlide = (currentSlide + 1) % slides.length;
-    handleSlideChange(newSlide, "right");
-  };
-
-  const prevSlide = () => {
-    const newSlide = (currentSlide - 1 + slides.length) % slides.length;
-    handleSlideChange(newSlide, "left");
-  };
-
-  const goToSlide = (index) => {
-    const newDirection = index > currentSlide ? "right" : "left";
-    handleSlideChange(index, newDirection);
-  };
-
-  const onTouchStart = (e) => {
-    setTouchEnd(null);
-    setTouchStart(e.targetTouches[0].clientX);
-  };
-
-  const onTouchMove = (e) => {
-    setTouchEnd(e.targetTouches[0].clientX);
-  };
-
-  const onTouchEnd = () => {
-    if (!touchStart || !touchEnd) return;
-
-    const distance = touchStart - touchEnd;
-    const isLeftSwipe = distance > 50;
-    const isRightSwipe = distance < -50;
-
-    if (isLeftSwipe) {
-      nextSlide();
-    } else if (isRightSwipe) {
-      prevSlide();
-    }
-  };
-
-  const currentImages = slides[currentSlide].images;
-
-  useEffect(() => {
-    const interval = setInterval(() => {
-      if (!isTransitioning) {
-        nextSlide();
-      }
-    }, 70000);
-
-    return () => clearInterval(interval);
-  }, [currentSlide, isTransitioning]);
-
-  const getTransitionClass = () => {
-    if (!isTransitioning) return "";
-
-    return direction === "right"
-      ? "translate-x-full opacity-0"
-      : "-translate-x-full opacity-0";
-  };
+function Hero() {
+  const wide = useMedia("(min-width: 681px)");
+  const desktop = useMedia("(min-width: 981px)");
+  const [ref, inView] = useInView();
+  const [paused, setPaused] = useState(false);
+  const running = inView && !paused;
 
   return (
-    <section id="acceuil" className="relative py-20 sm:py-20 lg:py-20">
-      <button
-        onClick={prevSlide}
-        className="absolute left-20 top-1/2 hidden -translate-y-1/2 rounded-full bg-white/80 p-2 shadow-md transition-transform hover:scale-110 hover:bg-white active:scale-95 z-20 md:block"
-        aria-label="Previous slide"
-        disabled={isTransitioning}
-      >
-        <ChevronLeft className="h-6 w-6 text-slate-700" />
-      </button>
-      <button
-        onClick={nextSlide}
-        className="absolute right-20 top-1/2 hidden -translate-y-1/2 rounded-full bg-white/80 p-2 shadow-md transition-transform hover:scale-110 hover:bg-white active:scale-95 z-20 md:block"
-        aria-label="Next slide"
-        disabled={isTransitioning}
-      >
-        <ChevronRight className="h-6 w-6 text-slate-700" />
-      </button>
+    <section
+      id="acceuil"
+      ref={ref}
+      tabIndex={-1}
+      aria-label="Accueil"
+      className="hero relative grid bg-bark text-center text-white tab:grid-cols-2"
+    >
+      {wide ? (
+        <>
+          <HeroSlides slides={desktop ? LEFT : LEFT_TABLET} interval={6000} running={running} sizes="50vw" />
+          <HeroSlides
+            slides={desktop ? RIGHT : RIGHT_TABLET}
+            interval={6000}
+            offset={3000}
+            running={running}
+            sizes="50vw"
+          />
+        </>
+      ) : (
+        <HeroSlides slides={PHONE} interval={4000} running={running} sizes="100vw" />
+      )}
 
-      <div
-        className="relative mx-auto w-full max-w-[1200px] overflow-hidden bg-white px-3 py-6 sm:px-4 sm:py-8 md:px-8 md:py-10"
-        ref={slideContainerRef}
-        onTouchStart={onTouchStart}
-        onTouchMove={onTouchMove}
-        onTouchEnd={onTouchEnd}
-      >
-        <div className="relative min-h-[500px] sm:min-h-[600px] md:min-h-[700px]">
-          <div
-            className={`relative z-10 flex min-h-[430px] max-w-xl flex-col px-4 text-left transition-all duration-500 ease-in-out sm:px-6 md:min-h-[520px] md:px-8 ${getTransitionClass()}`}
-          >
-            <h1 className="min-h-[72px] text-2xl font-bold leading-tight text-slate-800 sm:min-h-[84px] sm:text-3xl md:min-h-[112px] md:text-4xl">
-              {slides[currentSlide].title}
-            </h1>
+      <div className="hero-veil pointer-events-none absolute inset-0" />
 
-            {slides[currentSlide].subtitle ? (
-              <p className="mb-4 min-h-[40px] text-lg font-semibold text-slate-700 sm:mb-6 sm:text-xl md:min-h-[48px] md:text-2xl">
-                {slides[currentSlide].subtitle}
-              </p>
-            ) : (
-              <div className="min-h-0 md:min-h-[12px]" />
-            )}
-
-            <div className="mt-6 flex-1 rounded-lg bg-white p-5 shadow-sm sm:mt-8 sm:p-6">
-              <p className="text-sm leading-8 text-[#2B3D4F] sm:text-base">
-                {slides[currentSlide].description}
-              </p>
-            </div>
-
-            <div className="mt-5 sm:mt-6">
-              <button
-                onClick={() =>
-                  document
-                    .getElementById("contact")
-                    .scrollIntoView({ behavior: "smooth" })
-                }
-                className="group inline-flex items-center gap-2 rounded bg-[#1687A7] px-5 py-2.5 text-white transition-colors hover:bg-[#168799] sm:px-6 sm:py-3"
-              >
-                <span>Contactez-moi</span>
-                <svg
-                  width="27"
-                  height="26"
-                  viewBox="0 0 27 26"
-                  fill="none"
-                  xmlns="http://www.w3.org/2000/svg"
-                  className="transition-transform group-hover:-translate-y-1"
-                >
-                  <path
-                    d="M3.75 11.9167L24.3333 2.16669L14.5833 22.75L12.4167 14.0834L3.75 11.9167Z"
-                    stroke="white"
-                  />
-                </svg>
-              </button>
-            </div>
-          </div>
-
-          <div className="absolute right-0 top-0 hidden h-3/4 w-1/3 z-0 md:block md:h-[70%] md:w-[55%] lg:h-[85%] lg:w-[60%]">
-            <div className="relative h-full w-full">
-              <div
-                className={`absolute right-0 top-0 w-full max-h-[400px] transition-all duration-700 ease-in-out md:max-h-[450px] ${
-                  isTransitioning ? "scale-95 opacity-0" : "scale-100 opacity-100"
-                }`}
-              >
-                <img
-                  src={currentImages.main || "/placeholder.svg"}
-                  alt="Photographer taking photos"
-                  className="h-full w-full rounded-md object-cover object-top shadow-lg"
-                  style={{ aspectRatio: "16/9" }}
-                />
-              </div>
-
-              <div
-                className={`absolute bottom-0 left-0 h-[150px] w-[48%] transition-all duration-700 delay-100 ease-in-out md:h-[180px] ${
-                  isTransitioning ? "scale-95 opacity-0" : "scale-100 opacity-100"
-                }`}
-              >
-                <img
-                  src={currentImages.camera || "/placeholder.svg"}
-                  alt="Camera display"
-                  className="h-full w-full rounded-md object-cover shadow-lg"
-                  style={{ aspectRatio: "4/3" }}
-                />
-              </div>
-
-              <div
-                className={`absolute bottom-0 right-0 h-[150px] w-[48%] transition-all duration-700 delay-200 ease-in-out md:h-[180px] ${
-                  isTransitioning ? "scale-95 opacity-0" : "scale-100 opacity-100"
-                }`}
-              >
-                <img
-                  src={currentImages.venue || "/placeholder.svg"}
-                  alt="Event venue"
-                  className="h-full w-full rounded-md object-cover shadow-lg"
-                  style={{ aspectRatio: "4/3" }}
-                />
-              </div>
-            </div>
-          </div>
-
-          <div className="mx-auto mt-8 w-full space-y-4 overflow-x-auto sm:w-[90%] md:hidden">
-            <div
-              className={`relative h-[180px] w-full transition-all duration-500 ease-in-out sm:h-[220px] ${
-                isTransitioning ? "scale-95 opacity-0" : "scale-100 opacity-100"
-              }`}
-            >
-              <img
-                src={currentImages.main || "/placeholder.svg"}
-                alt="Photographer taking photos"
-                className="h-full w-full rounded-md object-cover object-top shadow-lg"
-                style={{ aspectRatio: "16/9" }}
-              />
-            </div>
-            <div className="flex snap-x gap-1 overflow-x-auto pb-2 sm:gap-2">
-              <div
-                className={`relative h-[100px] w-1/2 snap-center transition-all duration-500 delay-100 ease-in-out sm:h-[120px] ${
-                  isTransitioning ? "scale-95 opacity-0" : "scale-100 opacity-100"
-                }`}
-              >
-                <img
-                  src={currentImages.camera || "/placeholder.svg"}
-                  alt="Camera display"
-                  className="h-full w-full rounded-md object-cover shadow-lg"
-                  style={{ aspectRatio: "4/3" }}
-                />
-              </div>
-              <div
-                className={`relative h-[100px] w-1/2 snap-center transition-all duration-500 delay-200 ease-in-out sm:h-[120px] ${
-                  isTransitioning ? "scale-95 opacity-0" : "scale-100 opacity-100"
-                }`}
-              >
-                <img
-                  src={currentImages.venue || "/placeholder.svg"}
-                  alt="Event venue"
-                  className="h-full w-full rounded-md object-cover shadow-lg"
-                  style={{ aspectRatio: "4/3" }}
-                />
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div className="mt-6 flex justify-center gap-3">
-          {slides.map((_, index) => (
-            <button
-              key={index}
-              onClick={() => goToSlide(index)}
-              className={`h-3 rounded-full transition-all duration-300 ${
-                currentSlide === index
-                  ? "w-12 bg-[#1687A7]"
-                  : "w-3 bg-slate-300 hover:bg-slate-400"
-              }`}
-              aria-label={`Go to slide ${index + 1}`}
-              disabled={isTransitioning}
-            />
-          ))}
-        </div>
+      <div className="pointer-events-none absolute inset-x-0 bottom-[16%] tab:bottom-auto tab:top-1/2 tab:-translate-y-1/2">
+        <h1 className="hero-title">
+          Mariages <em>à Paris</em>
+        </h1>
+        <p className="hero-label">Paris et ailleurs</p>
       </div>
+      <Link
+        to="/portfolio"
+        className="hero-link"
+      >
+        Découvrir les reportages
+      </Link>
+      <button
+        type="button"
+        onClick={() => setPaused((value) => !value)}
+        className="reveal-on-focus absolute bottom-4 right-4 bg-ink p-3 text-sm"
+      >
+        {paused ? "Relancer le diaporama" : "Mettre le diaporama en pause"}
+      </button>
     </section>
+  );
+}
+
+function IntroSlider() {
+  const [ref, inView] = useInView();
+  const [held, setHeld] = useState(false);
+  const [index, move] = useSlideshow(INTRO.length, { running: inView && !held });
+
+  return (
+    <div
+      ref={ref}
+      role="group"
+      aria-roledescription="carrousel"
+      aria-label="Trois photographies de couples"
+      className="relative mt-[30px] aspect-[4/5] overflow-hidden bg-bark tab:mt-0 tab:aspect-[3/4]"
+      onMouseEnter={() => setHeld(true)}
+      onMouseLeave={() => setHeld(false)}
+      onFocus={() => setHeld(true)}
+      onBlur={() => setHeld(false)}
+    >
+      <Crossfade slides={INTRO} index={index} sizes="(min-width: 681px) 38vw, 86vw" />
+      <div className="absolute inset-x-0 bottom-0 flex justify-between bg-gradient-to-t from-[#14110c60] to-transparent px-3 pb-[6px] pt-[18px] text-white">
+        <ArrowButton to="left" label="Photo précédente" onClick={() => move(-1)} />
+        <ArrowButton to="right" label="Photo suivante" onClick={() => move(1)} />
+      </div>
+    </div>
+  );
+}
+
+export default function AcceuilPage() {
+  return (
+    <>
+      <Hero />
+
+      <p className="signature px-[3vw] text-center">
+        Une photographie naturelle,
+        <br />
+        discrète et élégante.
+      </p>
+
+      <section className="mx-auto w-[86vw] pb-[34px] pt-[46px] tab:grid tab:w-lead tab:grid-cols-[1.39fr_1fr] tab:items-center tab:gap-[5%] tab:pb-20 tab:pt-[clamp(46px,6.1vw,110px)] desk:gap-[7.5%] desk:pb-[max(72px,4vw)]">
+        <div className="tab:self-start tab:pt-[calc(clamp(12px,1.4vw,24px)+16px)]">
+          <h2 className="title title-lead mb-[23px] tab:mb-[9px] desk:mb-[14px]">
+            Pour vos moments,
+            <em className="block">vos émotions</em>
+          </h2>
+          <p className="text">
+            Votre mariage est rempli de moments qui ne se répètent qu’une fois&nbsp;: un regard, un
+            sourire, une larme, un éclat de rire, une étreinte.
+          </p>
+          <p className="text">
+            Je les capture naturellement, avec discrétion et attention, pour créer des images
+            élégantes et authentiques qui vous permettront de revivre votre journée encore et
+            encore.
+          </p>
+          <Link to="/#a-propos" className="text-link mt-6">
+            Découvrir mon approche
+            <Arrow to="down-right" />
+          </Link>
+        </div>
+        <IntroSlider />
+      </section>
+    </>
   );
 }

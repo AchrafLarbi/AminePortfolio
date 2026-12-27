@@ -1,57 +1,76 @@
-"use client";
-
-import { useState } from "react";
-import header_icon from "../../assets/icons/header_icon.webp";
+import { useCallback, useState } from "react";
+import { Link, useLocation } from "react-router-dom";
+import logo from "../../assets/logo/logo.webp";
+import { contactLink, menu } from "../../data/site";
 import MenuBar from "./MenuBar";
-import { Menu, X } from "lucide-react";
 
-const Header = () => {
-  const [isMenuOpen, setIsMenuOpen] = useState(false);
+function NavLinks({ items }) {
+  const { pathname } = useLocation();
+  return items.map(({ label, to }) => (
+    <Link
+      key={to}
+      to={to}
+      aria-current={to === pathname ? "page" : undefined}
+      className="border-b border-transparent pb-px hover:opacity-60 aria-[current=page]:border-current"
+    >
+      {label}
+    </Link>
+  ));
+}
 
-  const toggleMenu = () => {
-    setIsMenuOpen(!isMenuOpen);
-  };
+const NAV =
+  "hidden items-center gap-[15px] font-label text-[10px] font-medium uppercase leading-[1.35] tracking-[0.07em] text-[#111] tab:flex desk:gap-[clamp(20px,2.4vw,39px)] desk:text-[11px] desk:tracking-[0.145em]";
+
+export default function Header() {
+  const [open, setOpen] = useState(false);
+  const close = useCallback(() => setOpen(false), []);
 
   return (
-    <header className="fixed top-0 w-full z-50">
-      {/* Blur Background */}
-      <div className="absolute inset-0 backdrop-blur shadow-md z-[-1]"></div>
+    <header className="site-header fixed inset-x-0 top-0 z-40 bg-white">
+      <div className="relative flex h-[--header] items-center justify-between px-[6vw] tab:px-[2vw] desk:px-[2.55vw]">
+        <nav aria-label="Navigation principale" className={NAV}>
+          <NavLinks items={menu.slice(0, 3)} />
+        </nav>
 
-      <div className="flex justify-center items-center backdrop-blur w-full h-[80px] px-4">
-        <div className="relative flex justify-between items-center w-full max-w-[1200px]">
-          {/* Logo */}
-          <div className="ml-4 lg:ml-16 flex items-center lg:relative lg:left-0 lg:transform-none absolute left-1/2 transform -translate-x-1/2">
-            <img
-              src={header_icon || "/placeholder.svg"}
-              alt="Logo"
-              className="w-28"
-            />
-          </div>
+        <Link
+          to="/"
+          aria-label="Captured by Amine, accueil"
+          className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2"
+        >
+          <img
+            src={logo}
+            alt=""
+            width="333"
+            height="122"
+            className="h-auto w-[114px] desk:w-[142px]"
+          />
+        </Link>
 
-          {/* Hamburger Menu for Mobile and Tablet */}
-          <button
-            className="lg:hidden text-black p-2 absolute left-4"
-            onClick={toggleMenu}
-            aria-label="Toggle menu"
-          >
-            {isMenuOpen ? <X size={24} /> : <Menu size={24} />}
-          </button>
-
-          {/* Desktop Menu */}
-          <div className="hidden lg:block">
-            <MenuBar />
-          </div>
+        <div className={`${NAV} ml-auto`}>
+          <nav aria-label="Informations" className="contents">
+            <NavLinks items={menu.slice(3)} />
+            <Link
+              to={contactLink.to}
+              className="-mx-2 border border-[#bcb6a9] bg-[#edeae3] px-2 py-[10px] text-ink hover:opacity-80 desk:-mx-4 desk:border-ink desk:bg-ink desk:px-4 desk:py-[11px] desk:text-white"
+            >
+              {contactLink.label}
+            </Link>
+          </nav>
         </div>
+
+        <button
+          type="button"
+          onClick={() => setOpen(true)}
+          aria-haspopup="dialog"
+          aria-label="Ouvrir le menu"
+          className="ml-auto grid h-11 w-11 content-center justify-end gap-2 pr-0.5 tab:ml-[7px] tab:gap-1 tab:pr-0 tab:w-[34px] desk:ml-[calc(clamp(20px,2.4vw,39px)-8px)]"
+        >
+          <span className="h-px w-[21px] bg-[#5c5a56]" />
+          <span className="h-px w-[21px] bg-[#5c5a56]" />
+        </button>
       </div>
 
-      {/* Mobile and Tablet Menu */}
-      {isMenuOpen && (
-        <div className="lg:hidden fixed top-[80px] backdrop-blur left-0 w-full z-50">
-          <MenuBar isMobile={true} closeMenu={() => setIsMenuOpen(false)} />
-        </div>
-      )}
+      <MenuBar open={open} onClose={close} />
     </header>
   );
-};
-
-export default Header;
+}
