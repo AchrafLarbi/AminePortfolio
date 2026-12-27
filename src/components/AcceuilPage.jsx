@@ -34,7 +34,7 @@ const HERO_HEIGHT = "max(440px, min(156vw, 100vh - 62px))";
 const INTRO = [
   { id: "09226", focus: "50% 70%" },
   { id: "06579", focus: "50% 40%" },
-  { id: "07882", focus: "50% 85%" },
+  { id: "02380", focus: "50% 60%" },
 ];
 
 function HeroSlides({ slides, interval, offset, running, sizes }) {
