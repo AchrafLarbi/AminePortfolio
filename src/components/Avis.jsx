@@ -136,9 +136,9 @@ export default function Avis() {
         </div>
       </div>
 
-      <div className="mx-auto mt-7 flex w-[88vw] max-w-[1100px] items-center gap-4 tab:mt-9 tab:w-[92vw]">
+      <div className="mx-auto mt-5 flex w-[88vw] max-w-[1100px] items-center gap-4 tab:mt-9 tab:w-[92vw]">
         {/* The same words are already read in the chat above. */}
-        <div className="grid flex-1" aria-hidden="true">
+        <div className="hidden flex-1 tab:grid" aria-hidden="true">
           {avis.map(({ name, highlight }, i) => (
             <figure key={name} className="chat-quote" data-on={i === current && Boolean(state.marked)}>
               <blockquote>«&nbsp;{highlight}&nbsp;»</blockquote>
@@ -149,7 +149,7 @@ export default function Avis() {
         {!reduced && avis.length > 1 && (
           <button
             type="button"
-            className="arrow-btn rounded-full border border-white/40"
+            className="arrow-btn rounded-full border border-white/40 max-tab:mx-auto"
             onClick={togglePause}
             aria-label={paused ? "Relancer le défilement des avis" : "Mettre les avis en pause"}
           >

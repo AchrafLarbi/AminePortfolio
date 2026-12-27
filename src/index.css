@@ -428,7 +428,7 @@
   .reel {
     @apply flex w-max;
     gap: var(--reel-gap);
-    animation: reel 80s linear infinite;
+    animation: reel 48s linear infinite;
     will-change: transform;
   }
   .reel img {
@@ -440,10 +440,9 @@
     position: relative;
     left: -9vw;
     margin-top: var(--reel-gap);
-    animation-duration: 92s;
+    animation-duration: 56s;
     animation-direction: reverse;
   }
-  .reel-band:hover .reel,
   .reel-band.is-still .reel {
     animation-play-state: paused;
   }

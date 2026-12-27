@@ -83,8 +83,7 @@ export default function FeedbackForm() {
               Votre <em>mariage</em>
             </h2>
             <p className="text mx-auto !text-base tab:mx-0">
-              Une question, un projet, ou un simple retour&nbsp;? Je&nbsp;vous répondrai avec
-              plaisir.
+              Une question, un projet&nbsp;? Écrivez-moi.
             </p>
             <p className="mt-5 flex flex-col items-center gap-3 tab:items-start">
               <a href={phone.href} className="text-link !text-base">

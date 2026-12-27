@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { HERO_HEIGHT, LEFT, RIGHT } from "../data/hero";
+import { useHold } from "../hooks/useHold";
 import { useInView } from "../hooks/useInView";
 import { useMedia } from "../hooks/useMedia";
 import { useSlideshow } from "../hooks/useSlideshow";
@@ -92,7 +93,7 @@ function Hero() {
 
 function IntroSlider() {
   const [ref, inView] = useInView();
-  const [held, setHeld] = useState(false);
+  const [held, holdProps] = useHold();
   const [index, move] = useSlideshow(INTRO.length, { running: inView && !held });
 
   return (
@@ -102,10 +103,7 @@ function IntroSlider() {
       aria-roledescription="carrousel"
       aria-label="Trois photographies de couples"
       className="relative mt-[30px] aspect-[4/5] overflow-hidden bg-bark tab:mt-0 tab:aspect-[3/4]"
-      onMouseEnter={() => setHeld(true)}
-      onMouseLeave={() => setHeld(false)}
-      onFocus={() => setHeld(true)}
-      onBlur={() => setHeld(false)}
+      {...holdProps}
     >
       <Crossfade slides={INTRO} index={index} sizes="(min-width: 681px) 38vw, 86vw" />
       <div className="absolute inset-x-0 bottom-0 flex justify-between bg-gradient-to-t from-[#14110c60] to-transparent px-3 pb-[6px] pt-[18px] text-white">
@@ -134,13 +132,8 @@ export default function AcceuilPage() {
             <em className="block">vos émotions</em>
           </h2>
           <p className="text">
-            Votre mariage est rempli de moments qui ne se répètent qu’une fois&nbsp;: un regard, un
-            sourire, une larme, un éclat de rire, une étreinte.
-          </p>
-          <p className="text">
-            Je les capture naturellement, avec discrétion et attention, pour créer des images
-            élégantes et authentiques qui vous permettront de revivre votre journée encore et
-            encore.
+            Un regard, un sourire, une larme&nbsp;: je capture ces instants qui ne se répètent qu’une
+            fois.
           </p>
           <Link to="/#a-propos" className="text-link mt-6">
             Découvrir mon approche

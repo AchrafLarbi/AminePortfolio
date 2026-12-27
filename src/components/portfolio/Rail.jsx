@@ -1,6 +1,7 @@
 /* eslint-disable react/prop-types */
 import { useCallback, useEffect, useRef, useState } from "react";
 import { getPhoto } from "../../data/photos";
+import { useHold } from "../../hooks/useHold";
 import { useInView } from "../../hooks/useInView";
 import { useReducedMotion } from "../../hooks/useMedia";
 import { ArrowButton } from "../ui/Arrow";
@@ -22,7 +23,8 @@ const MOMENTS = [
 export default function Rail({ onOpen }) {
   const rail = useRef(null);
   const [section, inView] = useInView({ threshold: 0.3 });
-  const [held, setHeld] = useState(false);
+  const [held, holdProps] = useHold();
+  const [touched, setTouched] = useState(false);
   const reduced = useReducedMotion();
 
   const move = useCallback(
@@ -41,21 +43,20 @@ export default function Rail({ onOpen }) {
   );
 
   useEffect(() => {
-    if (!inView || held || reduced) return undefined;
-    const timer = setInterval(() => move(1), 4000);
+    if (!inView || held || touched || reduced) return undefined;
+    const timer = setInterval(() => move(1), 2600);
     return () => clearInterval(timer);
-  }, [inView, held, reduced, move]);
+  }, [inView, held, touched, reduced, move]);
 
   return (
     <section
       ref={section}
       aria-labelledby="instants"
       className="mb-[6vw]"
-      onMouseEnter={() => setHeld(true)}
-      onMouseLeave={() => setHeld(false)}
-      onTouchStart={() => setHeld(true)}
-      onFocus={() => setHeld(true)}
-      onBlur={() => setHeld(false)}
+      onTouchStart={() => setTouched(true)}
+      onTouchEnd={() => setTouched(false)}
+      onTouchCancel={() => setTouched(false)}
+      {...holdProps}
     >
       <div ref={rail} className="rail">
         {MOMENTS.map(({ id, focus }) => (

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useHold } from "../../hooks/useHold";
 import { useInView } from "../../hooks/useInView";
 import { useSlideshow } from "../../hooks/useSlideshow";
 import { Arrow, ArrowButton } from "../ui/Arrow";
@@ -20,7 +20,7 @@ const two = (number) => String(number).padStart(2, "0");
 // First screen of the portfolio page: title, small photo and large slider changing together.
 export default function Opening() {
   const [ref, inView] = useInView();
-  const [held, setHeld] = useState(false);
+  const [held, holdProps] = useHold();
   const [index, move] = useSlideshow(LARGE.length, { running: inView && !held });
 
   return (
@@ -44,9 +44,8 @@ export default function Opening() {
             <br />
             <em>à</em> PARIS
           </h1>
-          <p className="max-w-[31em] text-[clamp(15px,1.083vw,18px)] leading-[1.48] tracking-[-0.012em] text-[#201f1b] tab:w-[83%]">
-            Un regard, un sourire, une larme, un éclat de rire, une étreinte&nbsp;: des moments qui
-            ne se répètent qu’une fois. Je les capture naturellement, avec discrétion et attention.
+          <p className="max-w-[31em] max-tab:hidden text-[clamp(15px,1.083vw,18px)] leading-[1.48] tracking-[-0.012em] text-[#201f1b] tab:w-[83%]">
+            Un regard, un sourire, une étreinte&nbsp;: des moments qui ne se répètent qu’une fois.
           </p>
           <a
             href="#galerie"
@@ -63,10 +62,7 @@ export default function Opening() {
         aria-roledescription="carrousel"
         aria-label="Photographies choisies"
         className="relative"
-        onMouseEnter={() => setHeld(true)}
-        onMouseLeave={() => setHeld(false)}
-        onFocus={() => setHeld(true)}
-        onBlur={() => setHeld(false)}
+        {...holdProps}
       >
         <div className="relative aspect-[.705] overflow-hidden bg-mist">
           <Crossfade slides={LARGE} index={index} sizes="(min-width: 681px) 33vw, 54vw" eager />

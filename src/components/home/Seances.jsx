@@ -38,7 +38,7 @@ export default function Seances() {
                 />
               </div>
               <div>
-                <p className="label mb-2 text-[#121211] max-tab:text-[10px] max-tab:tracking-[0.095em] tab:mb-[9px] tab:mt-[17px]">
+                <p className="label mb-[9px] mt-[17px] text-[#121211] max-tab:hidden">
                   Paris <span className="mx-[0.7em]">/</span> Séance de couple
                 </p>
                 <h3 className="title title-card text-balance">

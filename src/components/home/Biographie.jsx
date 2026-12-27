@@ -25,18 +25,9 @@ export default function Biographie() {
         <h2 id="amine" className="title title-md mb-6 mt-[14px] text-center tab:text-left">
           <em>Amine</em>
         </h2>
-        <p className="text">
-          Je suis un photographe souriant, naturel et à l’écoute, avec une approche élégante et
-          discrète.
-        </p>
-        <p className="text">
-          Lors de votre mariage, je veille à créer une atmosphère détendue afin que vous puissiez
-          profiter pleinement de chaque instant.
-        </p>
-        <p className="text">
-          Je capture naturellement les émotions, les regards, les sourires et les moments
-          spontanés, tout en restant attentif aux détails qui rendent votre journée unique et
-          inoubliable.
+        <p className="text text-center max-tab:mx-auto tab:text-left">
+          Souriant, naturel et à l’écoute, je crée une atmosphère détendue pour que vous profitiez
+          pleinement de votre journée.
         </p>
         <div className="mt-[27px] text-center tab:text-left">
           <Link to={contactLink.to} className="btn">
