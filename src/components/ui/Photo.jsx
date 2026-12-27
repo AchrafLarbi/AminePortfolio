@@ -19,7 +19,7 @@ export default function Photo({ id, sizes, frameHeight, focus, eager = false, st
       alt={photo.alt}
       loading={eager ? "eager" : "lazy"}
       {...(eager && { fetchpriority: "high" })}
-      decoding="async"
+      decoding={eager ? "sync" : "async"}
       style={{
         background: photo.preview && `${photo.preview} ${focus ?? "50% 50%"} / cover no-repeat`,
         objectPosition: focus,

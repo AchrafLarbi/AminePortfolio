@@ -2,6 +2,7 @@ import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import sharp from "sharp";
 import { drawnSizes, HERO_HEIGHT, LEFT, RIGHT } from "./src/data/hero.js";
+import placeholders from "./src/data/placeholders.json";
 import { headTags, seo } from "./src/data/seo.js";
 
 // Client messages still waiting for permission never enter the published site,
@@ -13,10 +14,11 @@ const withoutPrivateReviews = () => ({
   load: (id) => (id.endsWith("/src/data/avis-prives.js") ? "export const avis = [];" : null),
 });
 
-// The first photos of the home page are requested while the site's code is still downloading.
-async function heroPreloads(bundle) {
-  const copies = (id) =>
-    Promise.all(
+// Opening screen of the home page, written in the page itself: visitors see it before the
+// site's code has arrived. React then replaces it with the same thing (see AcceuilPage.jsx).
+async function openingScreen(bundle) {
+  const photo = async ({ id, focus, narrow }, side) => {
+    const files = await Promise.all(
       Object.values(bundle)
         .filter(({ type, fileName }) => type === "asset" && fileName.includes(`-${id}-`))
         .map(async ({ fileName, source }) => {
@@ -24,19 +26,21 @@ async function heroPreloads(bundle) {
           return { width, height, url: `/${fileName}` };
         }),
     );
-  const tag = async (id, frame, media) => {
-    const files = (await copies(id)).sort((a, b) => a.width - b.width);
-    if (files.length === 0) throw new Error(`Hero photo ${id} not found`);
+    if (files.length === 0) throw new Error(`Opening photo ${id} not found`);
+    files.sort((x, y) => x.width - y.width);
     const srcset = files.map(({ url, width }) => `${url} ${width}w`).join(", ");
-    const sizes = drawnSizes(frame, files.at(-1), HERO_HEIGHT);
-    return `<link rel="preload" as="image" fetchpriority="high" media="${media}" imagesrcset="${srcset}" imagesizes="${sizes}" />`;
+    const size = files.at(-1);
+    const half = drawnSizes("50vw", size, HERO_HEIGHT);
+    const sizes =
+      side === "left"
+        ? drawnSizes("100vw", size, HERO_HEIGHT).replace(/, max\(100vw/, ", (max-width: 680.98px) max(100vw") +
+          `, ${half.slice(half.indexOf(", max(50vw") + 2)}`
+        : half;
+    // The right side does not exist on phones: "lazy" keeps them from downloading it.
+    return `<div class="relative overflow-hidden${side === "left" ? "" : " hidden tab:block"}"><img src="${files[0].url}" srcset="${srcset}" sizes="${sizes}" alt="" ${side === "left" ? 'fetchpriority="high"' : 'loading="lazy"'} class="fade-photo is-hero" data-on="true" style="background:url(data:image/webp;base64,${placeholders[id]}) ${focus}/cover no-repeat;object-position:${narrow ?? focus}" /></div>`;
   };
-  const tags = await Promise.all([
-    tag(LEFT[0].id, "100vw", "(max-width: 680.98px)"),
-    tag(LEFT[0].id, "50vw", "(min-width: 681px)"),
-    tag(RIGHT[0].id, "50vw", "(min-width: 681px)"),
-  ]);
-  return tags.join("\n    ");
+  const photos = await Promise.all([photo(LEFT[0], "left"), photo(RIGHT[0], "right")]);
+  return `<div style="height:var(--header)"></div><div class="hero relative grid bg-bark text-center text-white tab:grid-cols-2">${photos.join("")}<div class="hero-veil absolute inset-0"></div><div class="absolute inset-x-0 bottom-[16%] tab:bottom-auto tab:top-1/2 tab:-translate-y-1/2"><h1 class="hero-title">Mariages <em>à Paris</em></h1><p class="hero-label">Paris et ailleurs</p></div></div>`;
 }
 
 // Titles and sharing previews. WhatsApp and the others do not run the site's code,
@@ -54,8 +58,8 @@ const pageHeads = () => ({
     if (source === html) this.error("Portfolio tags not written");
     this.emitFile({ type: "asset", fileName: "portfolio.html", source });
     bundle["index.html"].source = html.replace(
-      "<title>",
-      `${await heroPreloads(bundle)}\n    <title>`,
+      '<div id="root">',
+      `<div id="root">${await openingScreen(bundle)}`,
     );
   },
 });

@@ -1,6 +1,6 @@
 // Opening screen of the home page: the best photos only. "focus" is the part of the photo that
 // must stay visible when it is cropped; "narrow" replaces it on phones and tablets, where the
-// frames are tall. The first photo of each side is requested before everything else (vite.config.js).
+// frames are tall. The first photo of each side is shown before everything else (vite.config.js).
 export const LEFT = [
   { id: "04787", focus: "50% 30%" },
   { id: "02474", focus: "50% 30%" },
