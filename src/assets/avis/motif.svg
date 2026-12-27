@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="260" height="260" viewBox="0 0 260 260" fill="none" stroke="#e9edef" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">
+  <!-- two rings -->
+  <g transform="translate(24 30) rotate(-12)"><circle cx="16" cy="18" r="14"/><circle cx="34" cy="18" r="14"/><path d="m12 0 4-5 4 5-4 4z"/></g>
+  <!-- camera -->
+  <g transform="translate(150 22) rotate(9)"><path d="M0 9h11l4-6h16l4 6h11v28H0z"/><circle cx="23" cy="22" r="9"/><circle cx="23" cy="22" r="4"/><path d="M38 14h3"/></g>
+  <!-- flower -->
+  <g transform="translate(108 104)"><circle r="4.5"/><path d="M0-5c-8-9-5-17 0-17s8 8 0 17M5-1c7-10 15-8 16-4S14 3 5-1M3 4c12 1 13 9 9 12S2 14 3 4M-3 4c1 10-5 15-9 12s-3-11 9-12M-5-1c-9 4-17 0-16-4s9-6 16 4M0 20c2 12-1 20-6 28M-2 34c6-6 12-6 15-3-4 5-10 6-15 3"/></g>
+  <!-- hearts -->
+  <path transform="translate(214 104) rotate(14)" d="M0 20C-22 5-13-10 0 0c13-10 22 5 0 20z"/>
+  <path transform="translate(40 128) rotate(-16) scale(.7)" d="M0 20C-22 5-13-10 0 0c13-10 22 5 0 20z"/>
+  <!-- small flower -->
+  <g transform="translate(196 178)"><circle r="3"/><path d="M0-3c-5-6-3-11 0-11s5 5 0 11M3 0c6-5 11-3 11 0S9 5 3 0M0 3c5 6 3 11 0 11s-5-5 0-11M-3 0c-6 5-11 3-11 0s5-5 11 0"/></g>
+  <!-- second pair of rings -->
+  <g transform="translate(122 204) rotate(16)"><circle cx="11" cy="12" r="10"/><circle cx="24" cy="12" r="10"/></g>
+  <!-- second camera -->
+  <g transform="translate(26 188) rotate(-8) scale(.8)"><path d="M0 9h11l4-6h16l4 6h11v28H0z"/><circle cx="23" cy="22" r="9"/><path d="M38 14h3"/></g>
+  <!-- petals and dots -->
+  <path d="M92 40c4-6 9-6 12-2-3 5-8 6-12 2M232 60c-5-4-5-9-1-12 5 3 5 8 1 12M88 176c-5-3-6-8-2-11 5 2 6 7 2 11M228 226c4-6 9-6 12-2-3 5-8 6-12 2M162 134c5-4 10-2 11 2-4 3-9 2-11-2"/>
+  <path d="M70 94h.1M160 92h.1M246 150h.1M12 100h.1M150 164h.1M84 236h.1M186 238h.1M244 14h.1M128 14h.1M14 164h.1" stroke-width="3"/>
+</svg>

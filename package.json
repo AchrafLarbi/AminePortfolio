@@ -9,7 +9,7 @@
     "lint": "eslint .",
     "preview": "vite preview",
     "generate-sitemap": "node sitemap-generator.js",
-    "optimize-images": "node scripts/optimize-images.mjs"
+    "optimize-images": "node scripts/optimize-images.mjs && node scripts/placeholders.mjs"
   },
   "dependencies": {
     "@emailjs/browser": "^4.4.1",

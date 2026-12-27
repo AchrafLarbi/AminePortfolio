@@ -12,7 +12,7 @@ function Reel({ ids }) {
   const photos = [...ids, ...ids, ...ids].map(getPhoto);
   return (
     <div className="reel">
-      {photos.map(({ id, small, width, height }, i) => (
+      {photos.map(({ id, small, preview, width, height }, i) => (
         <img
           key={`${id}-${i}`}
           src={small}
@@ -21,6 +21,7 @@ function Reel({ ids }) {
           alt=""
           loading="lazy"
           decoding="async"
+          style={{ background: `${preview} 50% 50% / cover no-repeat` }}
         />
       ))}
     </div>

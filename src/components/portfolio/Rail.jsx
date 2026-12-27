@@ -9,7 +9,6 @@ import Photo from "../ui/Photo";
 const MOMENTS = [
   { id: "09347", focus: "50% 70%" },
   { id: "02558", focus: "50% 30%" },
-  { id: "04249", focus: "50% 50%" },
   { id: "08916", focus: "50% 75%" },
   { id: "08685", focus: "50% 20%" },
   { id: "02764", focus: "50% 30%" },

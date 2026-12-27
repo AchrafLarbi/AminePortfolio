@@ -26,3 +26,6 @@ dist-ssr
 
 .codegpt
 .vercel
+
+# Client messages waiting for permission
+src/data/avis-prives.js

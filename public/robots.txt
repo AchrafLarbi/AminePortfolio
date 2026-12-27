@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://studiohouariwahrani.store/sitemap.xml
+Sitemap: https://capturedbyamine.fr/sitemap.xml

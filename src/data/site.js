@@ -26,8 +26,7 @@ export const menu = [
 export const contactLink = { label: "Contact", to: "/#contact" };
 
 // Dark band of the home page. "accent" is the part shown in italics.
-// To show a real review instead, replace the text and add the couple's names:
-// { text: "…", accent: "…", author: "Prénom & Prénom", photo: "04718" }
+// This band is shown on the published site until a review of src/data/avis.js is approved.
 export const words = [
   {
     text: "Chaque événement est éphémère, mais une photo le rend inoubliable.",

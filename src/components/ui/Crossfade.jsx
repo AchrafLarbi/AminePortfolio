@@ -1,14 +1,14 @@
 import { useState } from "react";
 import Photo from "./Photo";
 
-// Stack of photos fading into each other. A photo is only requested just before its turn,
+// Stack of photos fading into each other. A photo is only requested once the current one is there,
 // and the previous one stays visible until the new one has finished loading.
 export default function Crossfade({ slides, index, sizes, frameHeight, eager = false, className = "" }) {
   const [loaded, setLoaded] = useState([]);
   const [shown, setShown] = useState(0);
   if (shown !== index && loaded.includes(index)) setShown(index);
 
-  const next = (index + 1) % slides.length;
+  const next = loaded.includes(index) ? (index + 1) % slides.length : index;
 
   return slides.map(({ id, focus }, i) => {
     if (i !== index && i !== next && i !== shown && !loaded.includes(i)) return null;

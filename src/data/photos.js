@@ -1,3 +1,5 @@
+import placeholders from "./placeholders.json";
+
 // Every photo of src/assets/galerie, in the order of the portfolio page.
 // One line per photo: camera number (the last 5 digits of the file name), width, height, description (read aloud by screen readers).
 // The optional last number is the long side of the large copy (2048 when left out).
@@ -32,7 +34,6 @@ const LIST = [
   ["09432", 1200, 1800, "Mariés debout dans une voiture décapotable"],
   ["07882", 1200, 1800, "Mariés entourés de petites filles en robe rose"],
   ["00629", 1800, 1200, "Marié embrassant la mariée sur le front dans l’amaria"],
-  ["04249", 1200, 1800, "Mariés montant un escalier vers un vitrail"],
   ["08685", 1200, 1800, "Mariée embrassant le marié dans un jardin"],
   ["06544", 1200, 1800, "Mariée appuyée sur l’épaule du marié", 2700],
   ["04442", 1800, 1200, "Mariés pendant la cérémonie à la mairie"],
@@ -41,7 +42,6 @@ const LIST = [
   ["06202", 1800, 1200, "Marié caressant la joue de la mariée", 2700],
   ["04349", 1200, 1800, "Marié souriant avec un enfant pendant la cérémonie"],
   ["03437", 1200, 1800, "Bouquet lancé dans les airs devant la mairie"],
-  ["03303", 1800, 1200, "Mariés assis dans un salon oriental"],
   ["04289", 1121, 1800, "Mariés montrant leurs alliances", 2700],
   ["02663", 1200, 1800, "Mains des mariés portant leurs alliances"],
   ["06236", 1800, 1200, "Mariés célébrant au bord de l’eau", 2700],
@@ -88,6 +88,10 @@ const large = byNumber(
 const smallWidth = (width, height) =>
   width < height ? 720 : Math.round((720 * width) / height);
 
+// Blurred preview shown while the photo is downloading, made by "npm run optimize-images".
+const preview = (id) =>
+  placeholders[id] && `url(data:image/webp;base64,${placeholders[id]})`;
+
 const listed = LIST.filter(([id]) => full[id]).map(([id, width, height, alt, longSide = 2048]) => ({
   id,
   width,
@@ -95,6 +99,7 @@ const listed = LIST.filter(([id]) => full[id]).map(([id, width, height, alt, lon
   alt,
   src: full[id],
   small: small[id] ?? full[id],
+  preview: preview(id),
   srcSet: [
     small[id] && `${small[id]} ${smallWidth(width, height)}w`,
     `${full[id]} ${width}w`,

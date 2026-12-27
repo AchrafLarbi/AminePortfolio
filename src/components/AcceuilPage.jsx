@@ -1,35 +1,17 @@
 /* eslint-disable react/prop-types */
 import { useState } from "react";
 import { Link } from "react-router-dom";
+import { HERO_HEIGHT, LEFT, RIGHT } from "../data/hero";
 import { useInView } from "../hooks/useInView";
 import { useMedia } from "../hooks/useMedia";
 import { useSlideshow } from "../hooks/useSlideshow";
 import { Arrow, ArrowButton } from "./ui/Arrow";
 import Crossfade from "./ui/Crossfade";
 
-// The best photos only. "focus" is the part of the photo that must stay visible when it is
-// cropped; "narrow" replaces it on phones and tablets, where the frames are tall.
-const LEFT = [
-  { id: "04787", focus: "50% 30%" },
-  { id: "02474", focus: "50% 30%" },
-  { id: "08127", focus: "42% 50%", narrow: "37% 50%" },
-  { id: "06256", focus: "50% 32%" },
-  { id: "04060", focus: "75% 50%", narrow: "47% 50%" },
-];
-const RIGHT = [
-  { id: "00629", focus: "68% 50%" },
-  { id: "06254", focus: "25% 30%", narrow: "53% 50%" },
-  { id: "04442", focus: "50% 30%", narrow: "70% 50%" },
-  { id: "02558", focus: "50% 24%" },
-  { id: "06666", focus: "50% 32%" },
-];
 const forNarrow = (slides) => slides.map(({ id, focus, narrow }) => ({ id, focus: narrow ?? focus }));
 const LEFT_TABLET = forNarrow(LEFT);
 const RIGHT_TABLET = forNarrow(RIGHT);
 const PHONE = LEFT_TABLET.flatMap((slide, i) => [slide, RIGHT_TABLET[i]]);
-
-// Same height as .hero in index.css.
-const HERO_HEIGHT = "max(440px, min(156vw, 100vh - 62px))";
 
 const INTRO = [
   { id: "09226", focus: "50% 70%" },

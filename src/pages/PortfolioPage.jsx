@@ -7,6 +7,7 @@ import Rail from "../components/portfolio/Rail";
 import { Arrow } from "../components/ui/Arrow";
 import Photo from "../components/ui/Photo";
 import { contactLink, driveUrl, galleryUpdating } from "../data/site";
+import { seo } from "../data/seo";
 
 const CLOSING_LINK =
   "inline-flex items-center gap-2 whitespace-nowrap border-b border-[#988f83] pb-[3px] font-label text-[13px] leading-[1.45] hover:opacity-60 tab:pb-[6px] tab:text-[clamp(15px,1.18vw,20px)] [&_svg]:w-[0.6em]";
@@ -16,7 +17,7 @@ export default function PortfolioPage() {
   const close = useCallback(() => setOpenId(null), []);
 
   useEffect(() => {
-    document.title = "Portfolio | Captured By Amine";
+    document.title = seo.portfolio.title;
   }, []);
 
   return (
