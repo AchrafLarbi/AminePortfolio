@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import emailjs from "@emailjs/browser";
-import { email, phone } from "../data/site";
+import { email, phone, whatsappUrl } from "../data/site";
 import { Arrow } from "./ui/Arrow";
 import Photo from "./ui/Photo";
 
@@ -41,6 +41,9 @@ export default function FeedbackForm() {
 
   const onSubmit = async (data) => {
     setResult(null);
+    const whatsapp = whatsappUrl(
+      `Bonjour Amine, je suis ${data.prenom.trim()} ${data.nom.trim()}. Je vous écris depuis votre site :\n\n${data.feedback.trim().slice(0, 1200)}`,
+    );
     try {
       const response = await emailjs.send(
         "service_2aae9es",
@@ -55,10 +58,14 @@ export default function FeedbackForm() {
         { publicKey: "en6CyaTB3AS6Vy8W9" },
       );
       if (response.status !== 200) throw new Error(`Status ${response.status}`);
-      setResult({ ok: true });
+      setResult({ ok: true, whatsapp });
       reset();
     } catch (error) {
-      setResult({ ok: false, detail: error?.text || error?.message || "Erreur inconnue" });
+      setResult({
+        ok: false,
+        detail: error?.text || error?.message || "Erreur inconnue",
+        whatsapp,
+      });
     }
   };
 
@@ -151,7 +158,7 @@ export default function FeedbackForm() {
             </button>
             <div role="status" className="mt-5">
               {result?.ok && (
-                <p>Message envoyé avec succès ! Je reviendrai vers vous rapidement.</p>
+                <p>Message envoyé&nbsp;! Pour une réponse plus rapide&nbsp;:</p>
               )}
               {result && !result.ok && (
                 <p className="text-[#96281b]">
@@ -159,6 +166,17 @@ export default function FeedbackForm() {
                 </p>
               )}
             </div>
+            {result && (
+              <a
+                href={result.whatsapp}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn mt-4 !border-ink bg-ink text-white hover:!bg-transparent hover:!text-ink"
+              >
+                Continuer sur WhatsApp
+                <Arrow />
+              </a>
+            )}
           </div>
         </form>
       </div>

@@ -3,6 +3,10 @@
 export const email = "captured.by.amine@gmail.com";
 export const phone = { label: "+33 (0) 7 59 44 38 11", href: "tel:+33759443811" };
 
+// Link that opens a WhatsApp chat with Amine, the message already written.
+export const whatsappUrl = (text) =>
+  `https://wa.me/${phone.href.replace(/\D/g, "")}?text=${encodeURIComponent(text)}`;
+
 export const social = [
   {
     label: "Instagram",
